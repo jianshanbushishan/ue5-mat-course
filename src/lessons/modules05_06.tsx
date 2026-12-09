@@ -612,12 +612,12 @@ const Stage5_1_UvTilingWrapClamp: React.FC<LessonStageProps> = ({
 
       {/* Dual Visual Stage: Left Source Texels + Right Scene Preview */}
       <div
+        className="stage-aside-left"
         style={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(175px, 204px) minmax(0, 1fr)',
+          '--aside-w': '196px',
           gap: 10,
           alignItems: 'stretch',
-        }}
+        } as React.CSSProperties}
       >
         {/* Left: Texel Dictionary */}
         <div
@@ -697,8 +697,11 @@ const Stage5_1_UvTilingWrapClamp: React.FC<LessonStageProps> = ({
             ref={sceneCanvasRef}
             width={392}
             height={224}
-            onMouseMove={(e) => {
-              if (e.buttons === 1 || e.movementX !== 0) handleScenePointer(e);
+            onPointerDown={(e) => {
+              handleScenePointer(e);
+            }}
+            onPointerMove={(e) => {
+              if (e.buttons === 1 || e.pointerType === 'touch' || e.movementX !== 0) handleScenePointer(e);
             }}
             onClick={handleScenePointer}
             style={{
@@ -709,6 +712,7 @@ const Stage5_1_UvTilingWrapClamp: React.FC<LessonStageProps> = ({
               borderRadius: 8,
               cursor: 'crosshair',
               display: 'block',
+              touchAction: 'none',
             }}
           />
         </div>
@@ -1181,12 +1185,12 @@ const Stage5_2_FilteringAniso: React.FC<LessonStageProps> = ({
 
       {/* Main Split Comparison + Right Pixel Footprint Microscope */}
       <div
+        className="stage-aside-right"
         style={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1fr) 182px',
+          '--aside-w': '182px',
           gap: 10,
           alignItems: 'stretch',
-        }}
+        } as React.CSSProperties}
       >
         <SplitCompareContainer
           leftLabel={`左：${filterLabel(leftFilter)}`}
@@ -1583,12 +1587,12 @@ const Stage5_3_MipmapMoire: React.FC<LessonStageProps> = ({
 
       {/* Main Viewport + Right 1 + 1/3 Geometric Area Proof */}
       <div
+        className="stage-aside-right"
         style={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1fr) 208px',
+          '--aside-w': '208px',
           gap: 10,
           alignItems: 'stretch',
-        }}
+        } as React.CSSProperties}
       >
         <div
           style={{
@@ -2552,12 +2556,12 @@ const Stage6_1_PngVsBcBlock: React.FC<LessonStageProps> = ({
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       {/* Interactive Click-to-Fetch Arena + Dual Race Lanes */}
       <div
+        className="stage-aside-left"
         style={{
-          display: 'grid',
-          gridTemplateColumns: '196px minmax(0, 1fr)',
+          '--aside-w': '196px',
           gap: 10,
           alignItems: 'stretch',
-        }}
+        } as React.CSSProperties}
       >
         {/* Clickable 4x4 Locker Texture */}
         <div
@@ -2699,9 +2703,9 @@ const Stage6_1_PngVsBcBlock: React.FC<LessonStageProps> = ({
             </div>
 
             {/* Bar 1: Disk PNG */}
-            <div style={{ display: 'grid', gridTemplateColumns: '176px 1fr 72px', alignItems: 'center', gap: 8, fontSize: 11.5 }}>
-              <span>💾 硬盘 PNG (仅存档)</span>
-              <div style={{ height: 11, background: 'var(--bg-subtle)', borderRadius: 6, overflow: 'hidden' }}>
+            <div className="stage-bar-row" style={{ fontSize: 11.5 }}>
+              <span className="stage-bar-label">💾 硬盘 PNG (仅存档)</span>
+              <div className="stage-bar-track" style={{ height: 11, background: 'var(--bg-subtle)', borderRadius: 6, overflow: 'hidden' }}>
                 <div
                   style={{
                     width: `${clamp((diskPngMB / maxBarMB) * 100, 3, 100)}%`,
@@ -2710,15 +2714,15 @@ const Stage6_1_PngVsBcBlock: React.FC<LessonStageProps> = ({
                   }}
                 />
               </div>
-              <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, textAlign: 'right' }}>
+              <span className="stage-bar-val" style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, textAlign: 'right' }}>
                 {diskPngMB.toFixed(2)} MiB
               </span>
             </div>
 
             {/* Bar 2: Uncompressed RGBA8 */}
-            <div style={{ display: 'grid', gridTemplateColumns: '176px 1fr 72px', alignItems: 'center', gap: 8, fontSize: 11.5 }}>
-              <span>🔥 未压缩 RGBA8</span>
-              <div style={{ height: 11, background: 'var(--bg-subtle)', borderRadius: 6, overflow: 'hidden' }}>
+            <div className="stage-bar-row" style={{ fontSize: 11.5 }}>
+              <span className="stage-bar-label">🔥 未压缩 RGBA8</span>
+              <div className="stage-bar-track" style={{ height: 11, background: 'var(--bg-subtle)', borderRadius: 6, overflow: 'hidden' }}>
                 <div
                   style={{
                     width: `${clamp((rawRgbaMB / maxBarMB) * 100, 4, 100)}%`,
@@ -2727,21 +2731,21 @@ const Stage6_1_PngVsBcBlock: React.FC<LessonStageProps> = ({
                   }}
                 />
               </div>
-              <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#ef4444', textAlign: 'right' }}>
+              <span className="stage-bar-val" style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#ef4444', textAlign: 'right' }}>
                 {rawRgbaMB.toFixed(2)} MiB
               </span>
             </div>
 
             {/* Bar 3: Active GPU Format */}
-            <div style={{ display: 'grid', gridTemplateColumns: '176px 1fr 72px', alignItems: 'center', gap: 8, fontSize: 11.5 }}>
-              <span style={{ color: bcTier === 'rgba8' ? '#ef4444' : undefined, fontWeight: bcTier === 'rgba8' ? 700 : undefined }}>
+            <div className="stage-bar-row" style={{ fontSize: 11.5 }}>
+              <span className="stage-bar-label" style={{ color: bcTier === 'rgba8' ? '#ef4444' : undefined, fontWeight: bcTier === 'rgba8' ? 700 : undefined }}>
                 {bcTier === 'rgba8'
                   ? '⚠️ 未压缩 RGBA8 · 无优化'
                   : bcTier === 'bc7'
                   ? '✅ BC7（16 B/块）'
                   : '✅ BC1（8 B/块）'}
               </span>
-              <div style={{ height: 11, background: 'var(--bg-subtle)', borderRadius: 6, overflow: 'hidden' }}>
+              <div className="stage-bar-track" style={{ height: 11, background: 'var(--bg-subtle)', borderRadius: 6, overflow: 'hidden' }}>
                 <div
                   style={{
                     width: `${clamp((activeVramMB / maxBarMB) * 100, 3, 100)}%`,
@@ -2751,6 +2755,7 @@ const Stage6_1_PngVsBcBlock: React.FC<LessonStageProps> = ({
                 />
               </div>
               <span
+                className="stage-bar-val"
                 style={{
                   fontFamily: 'var(--font-mono)',
                   fontWeight: 700,
@@ -3296,12 +3301,12 @@ const Stage6_2_BcMicroscope: React.FC<LessonStageProps> = ({
 
       {/* 3-Column Microscope Workbench */}
       <div
+        className="stage-aside-left"
         style={{
-          display: 'grid',
-          gridTemplateColumns: '204px minmax(0, 1fr)',
+          '--aside-w': '204px',
           gap: 10,
           alignItems: 'stretch',
-        }}
+        } as React.CSSProperties}
       >
         {/* Left: 64x64 Patch with movable 4x4 yellow box */}
         <div
@@ -3929,12 +3934,12 @@ const Stage6_3_NormalMapLab: React.FC<LessonStageProps> = ({
       {/* ==================== LAB 1: TOOTHPICK HEMISPHERE ==================== */}
       {subLab === 'toothpick' && (
         <div
+          className="stage-aside-left"
           style={{
-            display: 'grid',
-            gridTemplateColumns: '216px minmax(0, 1fr)',
+            '--aside-w': '216px',
             gap: 10,
             alignItems: 'stretch',
-          }}
+          } as React.CSSProperties}
         >
           {/* Draggable Hemisphere */}
           <div
@@ -3954,11 +3959,15 @@ const Stage6_3_NormalMapLab: React.FC<LessonStageProps> = ({
               width="194"
               height="194"
               viewBox="-105 -105 210 210"
-              onMouseMove={(e) => {
-                if (e.buttons === 1) handleHemisphereDrag(e);
+              onPointerDown={(e) => {
+                e.currentTarget.setPointerCapture(e.pointerId);
+                handleHemisphereDrag(e);
+              }}
+              onPointerMove={(e) => {
+                if (e.buttons === 1 || e.pointerType === 'touch') handleHemisphereDrag(e);
               }}
               onClick={handleHemisphereDrag}
-              style={{ cursor: 'grab', userSelect: 'none' }}
+              style={{ cursor: 'grab', userSelect: 'none', touchAction: 'none' }}
             >
               {/* Tangent Band-Aid Patch Background */}
               <rect
@@ -4116,12 +4125,12 @@ const Stage6_3_NormalMapLab: React.FC<LessonStageProps> = ({
       {subLab === 'bc5z' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
           <div
+            className="stage-aside-right"
             style={{
-              display: 'grid',
-              gridTemplateColumns: 'minmax(0, 1fr) 216px',
+              '--aside-w': '216px',
               gap: 10,
               alignItems: 'stretch',
-            }}
+            } as React.CSSProperties}
           >
             {/* Left Explanation + Channel Cards */}
             <div
@@ -4243,12 +4252,12 @@ const Stage6_3_NormalMapLab: React.FC<LessonStageProps> = ({
       {subLab === 'flipgreen' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
           <div
+            className="stage-aside-left"
             style={{
-              display: 'grid',
-              gridTemplateColumns: '216px minmax(0, 1fr)',
+              '--aside-w': '216px',
               gap: 10,
               alignItems: 'stretch',
-            }}
+            } as React.CSSProperties}
           >
             {/* Interactive Crater with Orbiting Sun */}
             <div
@@ -4268,8 +4277,15 @@ const Stage6_3_NormalMapLab: React.FC<LessonStageProps> = ({
                 ref={craterCanvasRef}
                 width={196}
                 height={196}
-                onMouseMove={(e) => {
-                  if (e.buttons !== 1) return;
+                onPointerDown={(e) => {
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  const dx = e.clientX - (rect.left + rect.width / 2);
+                  const dy = e.clientY - (rect.top + rect.height / 2);
+                  setLightAngleDeg(((Math.atan2(dy, dx) * 180) / Math.PI + 360) % 360);
+                }}
+                onPointerMove={(e) => {
+                  if (e.buttons !== 1 && e.pointerType !== 'touch') return;
                   const rect = e.currentTarget.getBoundingClientRect();
                   const dx = e.clientX - (rect.left + rect.width / 2);
                   const dy = e.clientY - (rect.top + rect.height / 2);
@@ -4287,6 +4303,7 @@ const Stage6_3_NormalMapLab: React.FC<LessonStageProps> = ({
                   borderRadius: 9,
                   border: '1.5px solid var(--border-strong)',
                   cursor: 'pointer',
+                  touchAction: 'none',
                 }}
               />
               <div style={{ fontSize: 10.5, color: 'var(--text-muted)', textAlign: 'center' }}>

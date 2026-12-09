@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   BookOpen,
   Stethoscope,
@@ -27,6 +27,8 @@ import {
   AlertTriangle,
   Layers,
   Sigma,
+  Menu,
+  X,
 } from 'lucide-react';
 import { ALL_MODULES, ALL_LESSONS } from './lessons';
 import { KpiCard, StepTagType, LessonCallout } from './types/course';
@@ -99,6 +101,11 @@ export const App: React.FC = () => {
   const [progressOpen, setProgressOpen] = useState<boolean>(false);
   const [searchOpen, setSearchOpen] = useState<boolean>(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
+  const [isMobile, setIsMobile] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 980px)').matches : false
+  );
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState<boolean>(false);
+  const stageCardRef = useRef<HTMLDivElement>(null);
 
   const [isDark, setIsDark] = useState<boolean>(() => {
     return localStorage.getItem(STORAGE_THEME_KEY) === 'dark';
@@ -122,6 +129,28 @@ export const App: React.FC = () => {
     document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
     localStorage.setItem(STORAGE_THEME_KEY, isDark ? 'dark' : 'light');
   }, [isDark]);
+
+  // Responsive viewport detection
+  useEffect(() => {
+    const mql = window.matchMedia('(max-width: 980px)');
+    const onChange = (e: MediaQueryListEvent) => {
+      setIsMobile(e.matches);
+      if (!e.matches) setMobileDrawerOpen(false);
+    };
+    setIsMobile(mql.matches);
+    mql.addEventListener('change', onChange);
+    return () => mql.removeEventListener('change', onChange);
+  }, []);
+
+  // Lock body scroll when mobile curriculum drawer is open
+  useEffect(() => {
+    if (!isMobile || !mobileDrawerOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isMobile, mobileDrawerOpen]);
 
   // Hash listener
   useEffect(() => {
@@ -194,37 +223,64 @@ export const App: React.FC = () => {
     });
   }, []);
 
-  const navigateToLesson = useCallback((targetLessonId: string, targetStep = 0) => {
-    const found = ALL_LESSONS.find((l) => l.id === targetLessonId);
-    if (!found) return;
-    setMode('learn');
-    setLessonId(found.id);
-    setStepIndex(targetStep);
-    setExpandedModuleId(found.moduleId);
-    setStageView('interactive');
-    setKpis([]);
-  }, []);
+  const scrollStageIntoViewMobile = useCallback(() => {
+    if (!isMobile) return;
+    requestAnimationFrame(() => {
+      stageCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }, [isMobile]);
+
+  const navigateToLesson = useCallback(
+    (targetLessonId: string, targetStep = 0) => {
+      const found = ALL_LESSONS.find((l) => l.id === targetLessonId);
+      if (!found) return;
+      setMode('learn');
+      setLessonId(found.id);
+      setStepIndex(targetStep);
+      setExpandedModuleId(found.moduleId);
+      setStageView('interactive');
+      setKpis([]);
+      setMobileDrawerOpen(false);
+      if (isMobile) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    },
+    [isMobile]
+  );
+
+  const switchMode = useCallback(
+    (nextMode: AppMode) => {
+      setMode(nextMode);
+      setMobileDrawerOpen(false);
+      if (isMobile) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    },
+    [isMobile]
+  );
 
   const goPrev = useCallback(() => {
     if (safeStepIndex > 0) {
       setStepIndex(safeStepIndex - 1);
+      scrollStageIntoViewMobile();
     } else if (currentLessonIndex > 0) {
       const prevLesson = ALL_LESSONS[currentLessonIndex - 1];
       navigateToLesson(prevLesson.id, prevLesson.steps.length - 1);
     }
-  }, [safeStepIndex, currentLessonIndex, navigateToLesson]);
+  }, [safeStepIndex, currentLessonIndex, navigateToLesson, scrollStageIntoViewMobile]);
 
   const goNext = useCallback(() => {
     if (!currentLesson) return;
     if (safeStepIndex < currentLesson.steps.length - 1) {
       setStepIndex(safeStepIndex + 1);
+      scrollStageIntoViewMobile();
     } else if (currentLessonIndex < ALL_LESSONS.length - 1) {
       const nextLesson = ALL_LESSONS[currentLessonIndex + 1];
       navigateToLesson(nextLesson.id, 0);
     } else {
-      setMode('diagnostics');
+      switchMode('diagnostics');
     }
-  }, [currentLesson, safeStepIndex, currentLessonIndex, navigateToLesson]);
+  }, [currentLesson, safeStepIndex, currentLessonIndex, navigateToLesson, scrollStageIntoViewMobile, switchMode]);
 
   // Global keyboard shortcuts
   useEffect(() => {
@@ -236,6 +292,10 @@ export const App: React.FC = () => {
       }
       if (searchOpen) {
         if (e.key === 'Escape') setSearchOpen(false);
+        return;
+      }
+      if (mobileDrawerOpen && e.key === 'Escape') {
+        setMobileDrawerOpen(false);
         return;
       }
       const tag = (e.target as HTMLElement)?.tagName;
@@ -262,7 +322,7 @@ export const App: React.FC = () => {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [mode, searchOpen, goNext, goPrev]);
+  }, [mode, searchOpen, mobileDrawerOpen, goNext, goPrev]);
 
   const completedCount = Object.values(completedLessons).filter(Boolean).length;
   const totalLessonsCount = ALL_LESSONS.length;
@@ -273,6 +333,139 @@ export const App: React.FC = () => {
   const stepperProgressPct =
     currentLesson.steps.length > 1 ? (safeStepIndex / (currentLesson.steps.length - 1)) * 100 : 100;
 
+  const sidebarContent = (
+    <>
+      <div className="sidebar-card">
+        <div className="sidebar-header">
+          <span>课程体系</span>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <span className="sidebar-count-pill">{totalLessonsCount} 节</span>
+            {isMobile && (
+              <button
+                type="button"
+                className="icon-btn drawer-close-btn"
+                onClick={() => setMobileDrawerOpen(false)}
+                aria-label="关闭目录"
+              >
+                <X size={15} />
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="chapter-scroll">
+          {ALL_MODULES.map((mod) => {
+            const isOpen = expandedModuleId === mod.id;
+            const modDone = mod.lessons.filter((l) => completedLessons[l.id]).length;
+            const modAllDone = modDone === mod.lessons.length;
+            return (
+              <div key={mod.id} className="module-group">
+                <button
+                  type="button"
+                  className={`module-header-btn ${isOpen ? 'is-open' : ''}`}
+                  onClick={() => setExpandedModuleId(isOpen ? '' : mod.id)}
+                >
+                  <span className="module-header-main">
+                    {isOpen ? <ChevronDown size={13.5} /> : <ChevronRight size={13.5} />}
+                    <span className="module-num">{mod.number}</span>
+                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {mod.title}
+                    </span>
+                  </span>
+                  <span className={`module-count ${modAllDone ? 'done' : ''}`}>
+                    {modDone}/{mod.lessons.length}
+                  </span>
+                </button>
+
+                {isOpen && (
+                  <div className="lesson-list">
+                    {mod.lessons.map((les) => {
+                      const isActive = les.id === currentLesson.id;
+                      const isDone = !!completedLessons[les.id];
+                      return (
+                        <button
+                          key={les.id}
+                          type="button"
+                          className={`lesson-nav-btn ${isActive ? 'active' : ''}`}
+                          onClick={() => navigateToLesson(les.id, 0)}
+                        >
+                          <span className={`lesson-status-dot ${isDone ? 'done' : ''}`}>
+                            {isDone ? (
+                              <Check size={12.5} strokeWidth={2.8} />
+                            ) : (
+                              <Circle size={6} fill="currentColor" strokeWidth={0} />
+                            )}
+                          </span>
+                          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {les.number} {les.title.split('——')[0].trim()}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {legacyMarks[currentLesson.id] && !completedLessons[currentLesson.id] && (
+        <div className="legacy-notice">旧版曾标记本课完成；本版按实际阅读的五个步骤自动统计。</div>
+      )}
+
+      {/* Bottom Progress Drawer */}
+      <div className="progress-drawer">
+        <button type="button" className="progress-head" onClick={() => setProgressOpen((p) => !p)}>
+          <span style={{ fontFamily: 'var(--font-mono)', letterSpacing: '0.04em' }}>PROGRESS · 学习进度</span>
+          <span style={{ fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums' }}>
+            {completedCount}/{totalLessonsCount} · {progressPct}% {progressOpen ? '▾' : '▴'}
+          </span>
+        </button>
+        <div className="progress-bar-track">
+          <div className="progress-bar-fill" style={{ width: `${progressPct}%` }} />
+        </div>
+
+        {progressOpen && (
+          <div className="progress-breakdown">
+            {ALL_MODULES.map((m) => {
+              const cnt = m.lessons.filter((l) => completedLessons[l.id]).length;
+              const allDone = cnt === m.lessons.length;
+              return (
+                <div key={m.id} className={`progress-mod-row ${allDone ? 'done' : ''}`}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
+                    {allDone ? (
+                      <CheckCircle2 size={13} style={{ color: 'var(--accent-sage-deep)', flexShrink: 0 }} />
+                    ) : (
+                      <Circle size={13} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+                    )}
+                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {m.number}. {m.title}
+                    </span>
+                  </span>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, flexShrink: 0 }}>
+                    {cnt}/{m.lessons.length}
+                  </span>
+                </div>
+              );
+            })}
+            <button
+              type="button"
+              className="progress-reset-btn"
+              onClick={() => {
+                setLegacyMarks({});
+                localStorage.removeItem(STORAGE_COMPLETED_KEY);
+                setVisitedSteps({});
+              }}
+            >
+              清空学习进度记录
+            </button>
+          </div>
+        )}
+      </div>
+    </>
+  );
+
   return (
     <div className="app-shell">
       {/* Top Navbar */}
@@ -281,12 +474,28 @@ export const App: React.FC = () => {
           {mode === 'learn' && (
             <button
               type="button"
-              className={`icon-btn ${sidebarCollapsed ? 'is-active' : ''}`}
-              onClick={() => setSidebarCollapsed((c) => !c)}
-              title={sidebarCollapsed ? '展开课程目录 (快捷键 [)' : '收起目录进入专注模式 (快捷键 [)'}
-              aria-label="切换课程目录"
+              className={`icon-btn ${(isMobile ? mobileDrawerOpen : sidebarCollapsed) ? 'is-active' : ''}`}
+              onClick={() => {
+                if (isMobile) setMobileDrawerOpen((o) => !o);
+                else setSidebarCollapsed((c) => !c);
+              }}
+              title={
+                isMobile
+                  ? '打开课程目录'
+                  : sidebarCollapsed
+                  ? '展开课程目录 (快捷键 [)'
+                  : '收起目录进入专注模式 (快捷键 [)'
+              }
+              aria-label={isMobile ? '打开课程目录' : '切换课程目录'}
+              aria-expanded={isMobile ? mobileDrawerOpen : !sidebarCollapsed}
             >
-              {sidebarCollapsed ? <PanelLeftOpen size={15} /> : <PanelLeftClose size={15} />}
+              {isMobile ? (
+                <Menu size={16} />
+              ) : sidebarCollapsed ? (
+                <PanelLeftOpen size={15} />
+              ) : (
+                <PanelLeftClose size={15} />
+              )}
             </button>
           )}
           <div
@@ -315,37 +524,38 @@ export const App: React.FC = () => {
           <button
             type="button"
             className={`mode-tab ${mode === 'learn' ? 'active' : ''}`}
-            onClick={() => setMode('learn')}
+            onClick={() => switchMode('learn')}
           >
             <BookOpen size={14} /> 课程图解
           </button>
           <button
             type="button"
             className={`mode-tab ${mode === 'diagnostics' ? 'active' : ''}`}
-            onClick={() => setMode('diagnostics')}
+            onClick={() => switchMode('diagnostics')}
           >
             <Stethoscope size={14} /> 实战排错
           </button>
           <button
             type="button"
             className={`mode-tab ${mode === 'lab' ? 'active' : ''}`}
-            onClick={() => setMode('lab')}
+            onClick={() => switchMode('lab')}
           >
             <FlaskConical size={14} /> 材质实验室
           </button>
           <button
             type="button"
             className={`mode-tab ${mode === 'cheatsheets' ? 'active' : ''}`}
-            onClick={() => setMode('cheatsheets')}
+            onClick={() => switchMode('cheatsheets')}
           >
             <FileSpreadsheet size={14} /> 速查手册
           </button>
         </nav>
 
         <div className="header-tools">
-          <button type="button" className="search-trigger" onClick={() => setSearchOpen(true)}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
-              <Search size={13.5} /> 搜索概念、节点与案例...
+          <button type="button" className="search-trigger" onClick={() => setSearchOpen(true)} aria-label="搜索课程内容">
+            <span className="search-trigger-main">
+              <Search size={13.5} />
+              <span className="search-trigger-text">搜索概念、节点与案例...</span>
             </span>
             <span className="kbd-chip">Ctrl K</span>
           </button>
@@ -369,126 +579,17 @@ export const App: React.FC = () => {
 
       {mode === 'learn' && currentLesson && currentStep && (
         <div className={`learn-workbench ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
-          {/* LEFT COLUMN: Collapsible Curriculum Accordion + Progress Drawer */}
-          {!sidebarCollapsed && (
-            <aside className="sidebar-col">
-              <div className="sidebar-card">
-                <div className="sidebar-header">
-                  <span>课程体系</span>
-                  <span className="sidebar-count-pill">{totalLessonsCount} 节</span>
-                </div>
+          {/* LEFT COLUMN: Desktop Inline Sidebar */}
+          {!isMobile && !sidebarCollapsed && <aside className="sidebar-col">{sidebarContent}</aside>}
 
-                <div className="chapter-scroll">
-                  {ALL_MODULES.map((mod) => {
-                    const isOpen = expandedModuleId === mod.id;
-                    const modDone = mod.lessons.filter((l) => completedLessons[l.id]).length;
-                    const modAllDone = modDone === mod.lessons.length;
-                    return (
-                      <div key={mod.id} className="module-group">
-                        <button
-                          type="button"
-                          className={`module-header-btn ${isOpen ? 'is-open' : ''}`}
-                          onClick={() => setExpandedModuleId(isOpen ? '' : mod.id)}
-                        >
-                          <span className="module-header-main">
-                            {isOpen ? <ChevronDown size={13.5} /> : <ChevronRight size={13.5} />}
-                            <span className="module-num">{mod.number}</span>
-                            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                              {mod.title}
-                            </span>
-                          </span>
-                          <span className={`module-count ${modAllDone ? 'done' : ''}`}>
-                            {modDone}/{mod.lessons.length}
-                          </span>
-                        </button>
-
-                        {isOpen && (
-                          <div className="lesson-list">
-                            {mod.lessons.map((les) => {
-                              const isActive = les.id === currentLesson.id;
-                              const isDone = !!completedLessons[les.id];
-                              return (
-                                <button
-                                  key={les.id}
-                                  type="button"
-                                  className={`lesson-nav-btn ${isActive ? 'active' : ''}`}
-                                  onClick={() => navigateToLesson(les.id, 0)}
-                                >
-                                  <span className={`lesson-status-dot ${isDone ? 'done' : ''}`}>
-                                    {isDone ? (
-                                      <Check size={12.5} strokeWidth={2.8} />
-                                    ) : (
-                                      <Circle size={6} fill="currentColor" strokeWidth={0} />
-                                    )}
-                                  </span>
-                                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                    {les.number} {les.title.split('——')[0].trim()}
-                                  </span>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {legacyMarks[currentLesson.id] && !completedLessons[currentLesson.id] && (
-                <div className="legacy-notice">旧版曾标记本课完成；本版按实际阅读的五个步骤自动统计。</div>
-              )}
-
-              {/* Bottom Progress Drawer */}
-              <div className="progress-drawer">
-                <button type="button" className="progress-head" onClick={() => setProgressOpen((p) => !p)}>
-                  <span style={{ fontFamily: 'var(--font-mono)', letterSpacing: '0.04em' }}>PROGRESS · 学习进度</span>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums' }}>
-                    {completedCount}/{totalLessonsCount} · {progressPct}% {progressOpen ? '▾' : '▴'}
-                  </span>
-                </button>
-                <div className="progress-bar-track">
-                  <div className="progress-bar-fill" style={{ width: `${progressPct}%` }} />
-                </div>
-
-                {progressOpen && (
-                  <div className="progress-breakdown">
-                    {ALL_MODULES.map((m) => {
-                      const cnt = m.lessons.filter((l) => completedLessons[l.id]).length;
-                      const allDone = cnt === m.lessons.length;
-                      return (
-                        <div key={m.id} className={`progress-mod-row ${allDone ? 'done' : ''}`}>
-                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
-                            {allDone ? (
-                              <CheckCircle2 size={13} style={{ color: 'var(--accent-sage-deep)', flexShrink: 0 }} />
-                            ) : (
-                              <Circle size={13} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
-                            )}
-                            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                              {m.number}. {m.title}
-                            </span>
-                          </span>
-                          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, flexShrink: 0 }}>
-                            {cnt}/{m.lessons.length}
-                          </span>
-                        </div>
-                      );
-                    })}
-                    <button
-                      type="button"
-                      className="progress-reset-btn"
-                      onClick={() => {
-                        setLegacyMarks({});
-                        localStorage.removeItem(STORAGE_COMPLETED_KEY);
-                        setVisitedSteps({});
-                      }}
-                    >
-                      清空学习进度记录
-                    </button>
-                  </div>
-                )}
-              </div>
-            </aside>
+          {/* MOBILE DRAWER: Slide-over Curriculum */}
+          {isMobile && mobileDrawerOpen && (
+            <>
+              <div className="drawer-backdrop" onClick={() => setMobileDrawerOpen(false)} aria-hidden />
+              <aside className="sidebar-col mobile-drawer" role="dialog" aria-modal="true" aria-label="课程目录">
+                {sidebarContent}
+              </aside>
+            </>
           )}
 
           {/* CENTER COLUMN: Editorial Hero + Interactive Stage + Connected Stepper */}
@@ -517,7 +618,7 @@ export const App: React.FC = () => {
               <p className="lesson-subtitle">{currentLesson.subtitle}</p>
             </div>
 
-            <div className="stage-card">
+            <div className="stage-card" ref={stageCardRef}>
               {/* Row 1: View Switcher + Reset */}
               <div className="stage-header-bar">
                 <div className="view-switcher">
@@ -600,7 +701,10 @@ export const App: React.FC = () => {
                 <div className="stepper-rail-bg" aria-hidden>
                   <div className="stepper-rail-fill" style={{ width: `${stepperProgressPct}%` }} />
                 </div>
-                <div className="stepper-track">
+                <div
+                  className="stepper-track"
+                  style={{ '--step-count': currentLesson.steps.length } as React.CSSProperties}
+                >
                   {currentLesson.steps.map((st, idx) => {
                     const isActive = idx === safeStepIndex;
                     const isVisited = visitsForCurrent.includes(idx);
@@ -609,7 +713,10 @@ export const App: React.FC = () => {
                         key={st.stepNumber}
                         type="button"
                         className={`step-node-btn ${isActive ? 'active' : ''} ${isVisited ? 'visited' : ''}`}
-                        onClick={() => setStepIndex(idx)}
+                        onClick={() => {
+                          setStepIndex(idx);
+                          scrollStageIntoViewMobile();
+                        }}
                       >
                         <span className="step-circle">
                           {isVisited && !isActive ? <Check size={12} strokeWidth={2.8} /> : st.stepNumber}
@@ -735,6 +842,45 @@ export const App: React.FC = () => {
             </div>
           </aside>
         </div>
+      )}
+
+      {mode === 'learn' && isMobile && currentLesson && (
+        <nav className="mobile-lesson-bar" aria-label="移动端课程快捷导航">
+          <button
+            type="button"
+            className="mobile-bar-btn"
+            onClick={() => setMobileDrawerOpen(true)}
+            aria-label="打开课程目录"
+          >
+            <Menu size={15} /> 目录
+          </button>
+          <button
+            type="button"
+            className="mobile-bar-btn"
+            onClick={goPrev}
+            disabled={currentLessonIndex === 0 && safeStepIndex === 0}
+          >
+            <ArrowLeft size={15} /> 上一步
+          </button>
+          <span className="mobile-bar-step">
+            {safeStepIndex + 1}/{currentLesson.steps.length}
+          </span>
+          <button type="button" className="mobile-bar-btn primary" onClick={goNext}>
+            {safeStepIndex < currentLesson.steps.length - 1 ? (
+              <>
+                下一步 <ArrowRight size={15} />
+              </>
+            ) : currentLessonIndex < ALL_LESSONS.length - 1 ? (
+              <>
+                下一节 <ArrowRight size={15} />
+              </>
+            ) : (
+              <>
+                去排错 <ArrowRight size={15} />
+              </>
+            )}
+          </button>
+        </nav>
       )}
 
       <SearchModal

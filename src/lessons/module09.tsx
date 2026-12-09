@@ -766,8 +766,9 @@ const Stage9_1_GBufferBlend: React.FC<LessonStageProps> = ({
           ref={mainCanvasRef}
           width={680}
           height={360}
-          onMouseMove={handleMouseMove}
-          onMouseLeave={() => setHoverInfo(null)}
+          onPointerDown={handleMouseMove}
+          onPointerMove={handleMouseMove}
+          onPointerLeave={() => setHoverInfo(null)}
           style={{
             width: '100%',
             height: 'auto',
@@ -776,6 +777,7 @@ const Stage9_1_GBufferBlend: React.FC<LessonStageProps> = ({
             border: '1.5px solid var(--border-strong)',
             cursor: 'crosshair',
             background: '#141312',
+            touchAction: 'none',
           }}
         />
         {/* Live Pixel Probe Bar */}
@@ -1185,7 +1187,7 @@ const Stage9_2_VertexVsPixel: React.FC<LessonStageProps> = ({
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(220px, 100%), 1fr))',
           gap: 8,
         }}
       >
@@ -1819,7 +1821,7 @@ const Stage9_3_MasterInstanceWorkbench: React.FC<LessonStageProps> = ({
                     border: '2px solid #f59e0b',
                     borderRadius: 11,
                     padding: '14px 22px',
-                    minWidth: 320,
+                    width: 'min(320px, 92%)',
                     boxShadow: '0 8px 28px rgba(0,0,0,0.6)',
                     color: '#fef3c7',
                   }}

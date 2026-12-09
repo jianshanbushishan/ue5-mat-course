@@ -372,7 +372,7 @@ const Stage7_1_DiffuseLambert: React.FC<LessonStageProps> = ({
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(250px, 100%), 1fr))',
           gap: 10,
         }}
       >
@@ -877,7 +877,7 @@ const Stage7_2_SpecularIblAniso: React.FC<LessonStageProps> = ({
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))',
           gap: 10,
         }}
       >
@@ -1374,7 +1374,7 @@ const Stage7_3_EnergyViolation: React.FC<LessonStageProps> = ({
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))',
           gap: 10,
         }}
       >
@@ -1925,7 +1925,7 @@ const Stage7_4_AmbientOcclusion: React.FC<LessonStageProps> = ({
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(250px, 100%), 1fr))',
           gap: 10,
         }}
       >
@@ -2061,17 +2061,17 @@ const Stage7_4_AmbientOcclusion: React.FC<LessonStageProps> = ({
             ref={canvasRef}
             width={256}
             height={208}
-            onMouseMove={(e) => {
+            onPointerDown={(e) => {
               const rect = e.currentTarget.getBoundingClientRect();
               setFlashX(clamp((e.clientX - rect.left) / rect.width, 0.05, 0.95));
               setFlashY(clamp((e.clientY - rect.top) / rect.height, 0.08, 0.92));
               if (!flashOn) setFlashOn(true);
             }}
-            onTouchMove={(e) => {
-              if (!e.touches[0]) return;
+            onPointerMove={(e) => {
               const rect = e.currentTarget.getBoundingClientRect();
-              setFlashX(clamp((e.touches[0].clientX - rect.left) / rect.width, 0.05, 0.95));
-              setFlashY(clamp((e.touches[0].clientY - rect.top) / rect.height, 0.08, 0.92));
+              setFlashX(clamp((e.clientX - rect.left) / rect.width, 0.05, 0.95));
+              setFlashY(clamp((e.clientY - rect.top) / rect.height, 0.08, 0.92));
+              if (!flashOn) setFlashOn(true);
             }}
             style={{
               width: '100%',
@@ -2080,6 +2080,7 @@ const Stage7_4_AmbientOcclusion: React.FC<LessonStageProps> = ({
               borderRadius: 10,
               border: '1.5px solid var(--border-soft)',
               cursor: 'crosshair',
+              touchAction: 'none',
             }}
           />
         </div>
@@ -3458,11 +3459,11 @@ const Stage8_1_MicrofacetEnergy: React.FC<LessonStageProps> = ({
 
       {/* 下舱：左 GGX 3D 球 + 右 GGX 峰值曲线 & 实时能量守恒分配条 */}
       <div
+        className="stage-aside-left"
         style={{
-          display: 'grid',
-          gridTemplateColumns: '212px minmax(0, 1fr)',
+          '--aside-w': '212px',
           gap: 10,
-        }}
+        } as React.CSSProperties}
       >
         <div
           style={{
@@ -4034,7 +4035,7 @@ const Stage8_2_FresnelLakeside: React.FC<LessonStageProps> = ({
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(245px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(245px, 100%), 1fr))',
           gap: 10,
         }}
       >
@@ -4073,10 +4074,17 @@ const Stage8_2_FresnelLakeside: React.FC<LessonStageProps> = ({
             ref={canvasRef}
             width={310}
             height={206}
-            onMouseMove={(e) => {
-              if (e.buttons === 1 && !shieldMode) {
+            onPointerDown={(e) => {
+              if (shieldMode) return;
+              e.currentTarget.setPointerCapture(e.pointerId);
+              const rect = e.currentTarget.getBoundingClientRect();
+              const normY = 1 - clamp((e.clientY - rect.top) / rect.height, 0, 1);
+              setViewDeg(Math.round(normY * 88));
+            }}
+            onPointerMove={(e) => {
+              if ((e.buttons === 1 || e.pointerType === 'touch') && !shieldMode) {
                 const rect = e.currentTarget.getBoundingClientRect();
-                // 鼠标往上拖 = 抬头看远方 (88°)，往下拖 = 低头看脚下 (0°)
+                // 鼠标/触控往上拖 = 抬头看远方 (88°)，往下拖 = 低头看脚下 (0°)
                 const normY = 1 - clamp((e.clientY - rect.top) / rect.height, 0, 1);
                 setViewDeg(Math.round(normY * 88));
               }
@@ -4087,6 +4095,7 @@ const Stage8_2_FresnelLakeside: React.FC<LessonStageProps> = ({
               borderRadius: 9,
               border: '1.5px solid var(--border-soft)',
               cursor: shieldMode ? 'default' : 'ns-resize',
+              touchAction: shieldMode ? 'auto' : 'none',
             }}
           />
         </div>
@@ -4532,11 +4541,11 @@ const Stage8_3_MetallicThreeLaws: React.FC<LessonStageProps> = ({
 
       {/* 上区：左 3D 球 + 右自由参数滑块 */}
       <div
+        className="stage-aside-left"
         style={{
-          display: 'grid',
-          gridTemplateColumns: '220px minmax(0, 1fr)',
+          '--aside-w': '220px',
           gap: 10,
-        }}
+        } as React.CSSProperties}
       >
         <div
           style={{
@@ -4625,7 +4634,7 @@ const Stage8_3_MetallicThreeLaws: React.FC<LessonStageProps> = ({
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(235px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(235px, 100%), 1fr))',
           gap: 10,
         }}
       >
@@ -5081,12 +5090,12 @@ const Stage8_4_SubstrateBridge: React.FC<LessonStageProps> = ({
 
       {/* 中央实时节点桥接流水线 + 3D 渲染球同屏联动 */}
       <div
+        className="stage-aside-right"
         style={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1fr) 202px',
+          '--aside-w': '202px',
           gap: 10,
           alignItems: 'stretch',
-        }}
+        } as React.CSSProperties}
       >
         <div
           style={{

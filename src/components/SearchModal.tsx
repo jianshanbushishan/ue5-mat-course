@@ -191,17 +191,8 @@ export const SearchModal: React.FC<{
                     }}
                   />
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-                      <span
-                        style={{
-                          fontSize: 13,
-                          fontWeight: 700,
-                          color: 'var(--text-primary)',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
+                    <div className="search-hit-header">
+                      <span className="search-hit-title">
                         {h.lessonNumber} {h.lessonTitle}
                       </span>
                       <span className="meta-pill neutral" style={{ fontSize: 10, padding: '1px 7px', flexShrink: 0 }}>
@@ -234,7 +225,7 @@ export const SearchModal: React.FC<{
         </div>
 
         <div className="search-footer">
-          <span>
+          <span className="search-footer-keys">
             <span className="kbd-chip">↑</span> <span className="kbd-chip">↓</span> 选择 ·{' '}
             <span className="kbd-chip">Enter</span> 跳转 · <span className="kbd-chip">Esc</span> 关闭
           </span>

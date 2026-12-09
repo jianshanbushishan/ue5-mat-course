@@ -1814,22 +1814,21 @@ const DissolveShieldStage: React.FC<LessonStageProps> = ({
         style={{
           ...stageCanvasWrapStyle,
           cursor: mode === 'shield' ? 'ew-resize' : 'default',
+          touchAction: mode === 'shield' ? 'none' : 'auto',
         }}
-        onMouseDown={(e) => {
+        onPointerDown={(e) => {
+          if (mode === 'shield') e.currentTarget.setPointerCapture(e.pointerId);
           draggingRef.current = true;
           updateShieldFromPointer(e.clientX);
         }}
-        onMouseMove={(e) => {
+        onPointerMove={(e) => {
           if (draggingRef.current) updateShieldFromPointer(e.clientX);
         }}
-        onMouseUp={() => {
+        onPointerUp={() => {
           draggingRef.current = false;
         }}
-        onMouseLeave={() => {
+        onPointerCancel={() => {
           draggingRef.current = false;
-        }}
-        onTouchMove={(e) => {
-          if (e.touches[0]) updateShieldFromPointer(e.touches[0].clientX);
         }}
       >
         <canvas
@@ -2208,23 +2207,24 @@ const WorldSnowTriplanarStage: React.FC<LessonStageProps> = ({
       />
 
       <div
-        style={{ ...stageCanvasWrapStyle, cursor: 'grab' }}
-        onMouseDown={(e) => {
+        style={{ ...stageCanvasWrapStyle, cursor: 'grab', touchAction: 'none' }}
+        onPointerDown={(e) => {
           const rect = e.currentTarget.getBoundingClientRect();
           if (e.clientX - rect.left < rect.width * 0.52) {
+            e.currentTarget.setPointerCapture(e.pointerId);
             draggingRockRef.current = true;
             dragStartAngleRef.current = { x: e.clientX, deg: rockAngleDeg };
           }
         }}
-        onMouseMove={(e) => {
+        onPointerMove={(e) => {
           if (!draggingRockRef.current) return;
           const delta = (e.clientX - dragStartAngleRef.current.x) * 1.2;
           setRockAngleDeg(((dragStartAngleRef.current.deg + delta) % 360 + 360) % 360);
         }}
-        onMouseUp={() => {
+        onPointerUp={() => {
           draggingRockRef.current = false;
         }}
-        onMouseLeave={() => {
+        onPointerCancel={() => {
           draggingRockRef.current = false;
         }}
       >
@@ -3383,22 +3383,21 @@ const IceParallaxToonStage: React.FC<LessonStageProps> = ({
         style={{
           ...stageCanvasWrapStyle,
           cursor: mode === 'ice_parallax' ? 'ew-resize' : 'default',
+          touchAction: mode === 'ice_parallax' ? 'none' : 'auto',
         }}
-        onMouseDown={(e) => {
+        onPointerDown={(e) => {
+          if (mode === 'ice_parallax') e.currentTarget.setPointerCapture(e.pointerId);
           draggingIceRef.current = true;
           updateIceAngleFromPointer(e.clientX);
         }}
-        onMouseMove={(e) => {
+        onPointerMove={(e) => {
           if (draggingIceRef.current) updateIceAngleFromPointer(e.clientX);
         }}
-        onMouseUp={() => {
+        onPointerUp={() => {
           draggingIceRef.current = false;
         }}
-        onMouseLeave={() => {
+        onPointerCancel={() => {
           draggingIceRef.current = false;
-        }}
-        onTouchMove={(e) => {
-          if (e.touches[0]) updateIceAngleFromPointer(e.touches[0].clientX);
         }}
       >
         <canvas

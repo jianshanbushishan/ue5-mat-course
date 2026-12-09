@@ -504,7 +504,7 @@ const LightAndColorStage: React.FC<LessonStageProps> = ({
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(265px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(265px, 100%), 1fr))',
           gap: 10,
         }}
       >
@@ -1218,7 +1218,7 @@ const CpuVsGpuStage: React.FC<LessonStageProps> = ({
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(220px, 100%), 1fr))',
           gap: 10,
         }}
       >
@@ -1301,7 +1301,7 @@ const CpuVsGpuStage: React.FC<LessonStageProps> = ({
           borderRadius: 11,
           padding: '9px 12px',
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(220px, 100%), 1fr))',
           gap: 10,
           alignItems: 'center',
         }}
@@ -2186,7 +2186,7 @@ const MeshTriangleNormalStage: React.FC<LessonStageProps> = ({
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(265px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(265px, 100%), 1fr))',
           gap: 10,
         }}
       >
@@ -3746,7 +3746,7 @@ const NormalizedNumbersVectorsStage: React.FC<LessonStageProps> = ({
         style={{
           display: 'grid',
           gridTemplateColumns:
-            viewMode === 'split' ? 'repeat(auto-fit, minmax(260px, 1fr))' : '1fr',
+            viewMode === 'split' ? 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))' : '1fr',
           gap: 10,
         }}
       >
@@ -4402,9 +4402,8 @@ const FiveMathNodesStage: React.FC<LessonStageProps> = ({
 
       {/* 核心实验台：左三原料 -> 右实时合成大窗 */}
       <div
+        className="stage-grid-2col"
         style={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(220px, 1.05fr) minmax(220px, 1fr)',
           gap: 10,
           alignItems: 'stretch',
         }}
@@ -4419,9 +4418,10 @@ const FiveMathNodesStage: React.FC<LessonStageProps> = ({
             display: 'flex',
             flexDirection: 'column',
             gap: 8,
+            minWidth: 0,
           }}
         >
-          <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
             <div style={{ textAlign: 'center' }}>
               <canvas
                 ref={ironCanvasRef}
@@ -4454,6 +4454,7 @@ const FiveMathNodesStage: React.FC<LessonStageProps> = ({
               display: 'flex',
               gap: 10,
               alignItems: 'center',
+              flexWrap: 'wrap',
             }}
           >
             <canvas
@@ -5162,7 +5163,7 @@ const UvUnwrapOrangeStage: React.FC<LessonStageProps> = ({
         />
       )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+      <div className="stage-grid-2col" style={{ gap: 12 }}>
         <div
           style={{
             background: 'var(--bg-card)',

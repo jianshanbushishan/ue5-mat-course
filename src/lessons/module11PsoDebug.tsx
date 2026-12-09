@@ -540,7 +540,7 @@ const Stage11_5_ShaderDebug: React.FC<LessonStageProps> = ({
           background: 'var(--bg-canvas)',
           padding: 12,
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(255px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(255px, 100%), 1fr))',
           gap: 10,
           userSelect: 'text',
         }}
@@ -923,7 +923,7 @@ const Stage11_6_HardwareOpt: React.FC<LessonStageProps> = ({
           background: 'var(--bg-canvas)',
           padding: 12,
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(265px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(265px, 100%), 1fr))',
           gap: 10,
           userSelect: 'text',
         }}

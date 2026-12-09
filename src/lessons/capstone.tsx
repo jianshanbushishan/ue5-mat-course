@@ -102,7 +102,7 @@ function PerfAcceptanceStage({ onKpiUpdate, resetSignal }: LessonStageProps) {
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(220px, 100%), 1fr))',
           gap: 10,
           padding: 12,
           borderRadius: 10,
@@ -211,7 +211,7 @@ function ShaderAuditAcceptanceStage({ onKpiUpdate, resetSignal }: LessonStagePro
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(220px, 100%), 1fr))',
           gap: 10,
           padding: 12,
           borderRadius: 10,

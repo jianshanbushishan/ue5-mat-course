@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { ZoomIn, ZoomOut, RotateCcw, Lightbulb } from 'lucide-react';
 import { SchematicDiagram, SchematicNode } from '../../types/course';
 
@@ -16,6 +16,7 @@ export const UE5SchematicView: React.FC<{ diagram: SchematicDiagram; isDark?: bo
   diagram,
   isDark = false,
 }) => {
+  const wrapRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
 
   const nodeMap = new Map<string, SchematicNode>();
@@ -66,6 +67,34 @@ export const UE5SchematicView: React.FC<{ diagram: SchematicDiagram; isDark?: bo
     })
   );
 
+  const fitToWidth = useCallback(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const avail = el.clientWidth;
+    if (avail <= 0) return;
+    if (avail < maxX) {
+      setZoom(Math.min(1, Math.max(0.38, +((avail - 16) / maxX).toFixed(2))));
+    } else {
+      setZoom(1);
+    }
+  }, [maxX]);
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    let fitted = false;
+    const apply = () => {
+      if (el.clientWidth > 0 && !fitted) {
+        fitted = true;
+        fitToWidth();
+      }
+    };
+    apply();
+    const ro = new ResizeObserver(apply);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [diagram, fitToWidth]);
+
   return (
     <div className="schematic-shell">
       <div className="schematic-toolbar">
@@ -79,7 +108,7 @@ export const UE5SchematicView: React.FC<{ diagram: SchematicDiagram; isDark?: bo
           <button
             type="button"
             className="schematic-zoom-btn"
-            onClick={() => setZoom((z) => Math.max(0.7, +(z - 0.12).toFixed(2)))}
+            onClick={() => setZoom((z) => Math.max(0.35, +(z - 0.12).toFixed(2)))}
             title="缩小画布"
             aria-label="缩小画布"
           >
@@ -98,8 +127,8 @@ export const UE5SchematicView: React.FC<{ diagram: SchematicDiagram; isDark?: bo
           <button
             type="button"
             className="schematic-zoom-btn"
-            onClick={() => setZoom(1)}
-            title="重置 100% 缩放"
+            onClick={fitToWidth}
+            title="适配画布宽度 / 重置缩放"
             aria-label="重置缩放"
           >
             <RotateCcw size={13} />
@@ -107,7 +136,7 @@ export const UE5SchematicView: React.FC<{ diagram: SchematicDiagram; isDark?: bo
         </div>
       </div>
 
-      <div className="schematic-canvas-wrap">
+      <div className="schematic-canvas-wrap" ref={wrapRef}>
         <svg
           width={maxX * zoom}
           height={maxY * zoom}

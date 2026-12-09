@@ -230,7 +230,7 @@ const Stage9_5_DrawCallPipeline: React.FC<LessonStageProps> = ({
                   key={row.label}
                   style={{
                     display: 'grid',
-                    gridTemplateColumns: '124px 1fr',
+                    gridTemplateColumns: 'minmax(86px, 124px) 1fr',
                     alignItems: 'center',
                     gap: 8,
                   }}
@@ -328,7 +328,7 @@ const Stage9_5_DrawCallPipeline: React.FC<LessonStageProps> = ({
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(250px, 100%), 1fr))',
             gap: 10,
           }}
         >
@@ -645,7 +645,7 @@ const Stage9_6_GpuInstancingLab: React.FC<LessonStageProps> = ({
           background: 'var(--bg-canvas)',
           padding: 12,
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))',
           gap: 10,
           userSelect: 'text',
         }}
@@ -1083,7 +1083,7 @@ const Stage9_7_LodAndQuadOverdraw: React.FC<LessonStageProps> = ({
           background: 'var(--bg-canvas)',
           padding: 12,
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))',
           gap: 10,
           userSelect: 'text',
         }}
@@ -1589,7 +1589,7 @@ const Stage9_8_PerfTuningSimulator: React.FC<LessonStageProps> = ({
           background: 'var(--bg-canvas)',
           padding: 12,
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(265px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(265px, 100%), 1fr))',
           gap: 10,
           userSelect: 'text',
         }}
@@ -1819,7 +1819,7 @@ const Stage9_8_PerfTuningSimulator: React.FC<LessonStageProps> = ({
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(230px, 100%), 1fr))',
             gap: 8,
             marginTop: 10,
           }}

@@ -458,7 +458,7 @@ const TextureInspectorLab: React.FC = () => {
   return (
     <div className="lab-grid">
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+        <div className="stage-grid-2col-compact" style={{ gap: 12 }}>
           <div>
             <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 6, color: 'var(--text-primary)' }}>
               {uploaded ? '上传图左上区域（最多 128×128）' : '128×128 程序样本'} · 点击选块
@@ -703,6 +703,7 @@ const MiniNodeGraphLab: React.FC = () => {
         <div
           style={{
             display: 'flex',
+            flexWrap: 'wrap',
             justifyContent: 'space-between',
             alignItems: 'center',
             gap: 8,

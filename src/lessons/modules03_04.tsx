@@ -655,9 +655,8 @@ const SrgbVsLinearMathStage: React.FC<LessonStageProps> = ({
 
       {/* Live 3-Step Sandwich Math Strip */}
       <div
+        className="stage-grid-3col"
         style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
           gap: 8,
           background: 'var(--bg-card)',
           border: '1.5px solid var(--border-soft)',
@@ -1051,7 +1050,7 @@ const Ue58SrgbGoldenRuleStage: React.FC<LessonStageProps> = ({
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(230px, 100%), 1fr))',
           gap: 10,
           alignItems: 'stretch',
         }}
@@ -2187,12 +2186,12 @@ const RgbaFourSpreadsheetsStage: React.FC<LessonStageProps> = ({
               </div>
             ) : (
               <div
+                className="stage-aside-left"
                 style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'minmax(160px, 196px) 1fr',
+                  '--aside-w': '184px',
                   gap: 14,
                   alignItems: 'center',
-                }}
+                } as React.CSSProperties}
               >
                 <EmblemChannelCanvas
                   mode={chanOpt}
